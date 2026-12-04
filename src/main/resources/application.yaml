@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: smart-logistics
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/smart_logistics
+    username: root
+    password: ${DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+
