@@ -1,11 +1,11 @@
 package com.smartlogistics.common;
 
-import com.smartlogistics.fleet.DuplicateVehicleRegistrationException;
-import com.smartlogistics.fleet.VehicleNotFoundException;
-import com.smartlogistics.fleet.VehicleVersionConflictException;
-import com.smartlogistics.network.DuplicateLocationCodeException;
-import com.smartlogistics.network.LocationNotFoundException;
-import com.smartlogistics.network.NetworkNotFoundException;
+import com.smartlogistics.fleet.exception.DuplicateVehicleRegistrationException;
+import com.smartlogistics.fleet.exception.VehicleNotFoundException;
+import com.smartlogistics.fleet.exception.VehicleVersionConflictException;
+import com.smartlogistics.network.exception.DuplicateLocationCodeException;
+import com.smartlogistics.network.exception.LocationNotFoundException;
+import com.smartlogistics.network.exception.NetworkNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
