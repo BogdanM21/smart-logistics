@@ -1,0 +1,51 @@
+name: quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Generate isolated CI database credentials
+        run: |
+          python3 - <<'PY'
+          import os, secrets
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              for name in ('DB_PASSWORD', 'MYSQL_ROOT_PASSWORD', 'TEST_DB_PASSWORD'):
+                  value = secrets.token_hex(24)
+                  print('::add-mask::' + value)
+                  f.write(name + '=' + value + '\n')
+          PY
+      - name: Start fresh MySQL 8.4
+        run: docker compose up -d --wait --wait-timeout 120 mysql
+      - name: Two full runs and isolated class repeat
+        env:
+          SPRING_DATASOURCE_USERNAME: smart_logistics_test_user
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/smart_logistics_test
+        run: python3 scripts/repeat_verify.py
+      - name: Preserve gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-evidence
+          path: |
+            verification/*.json
+            target/harness/*.json
+            target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
+      - name: Stop CI database
+        if: always()
+        run: docker compose down

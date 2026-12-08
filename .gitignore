@@ -36,3 +36,10 @@ build/
 .env
 .env.*
 !.env.example
+
+### Python tooling ###
+__pycache__/
+*.py[cod]
+
+# Local verification receipts (not source deliverables)
+verification/

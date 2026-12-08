@@ -1,5 +1,8 @@
 package com.smartlogistics.network;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.smartlogistics.network.dto.CreateLocationRequest;
 import com.smartlogistics.network.dto.LocationResponse;
 import com.smartlogistics.network.entity.Location;
@@ -7,68 +10,54 @@ import com.smartlogistics.network.exception.DuplicateLocationCodeException;
 import com.smartlogistics.network.exception.LocationNotFoundException;
 import com.smartlogistics.network.repository.LocationRepository;
 import com.smartlogistics.network.service.LocationService;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.BeforeEach;
-
 import java.util.Optional;
-
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class LocationServiceTest {
 
-    private LocationRepository repository;
-    private LocationService service;
+  private LocationRepository repository;
+  private LocationService service;
 
-    @BeforeEach
-    void setUp() {
-        repository = mock(LocationRepository.class);
-        service = new LocationService(repository);
-    }
+  @BeforeEach
+  void setUp() {
+    repository = mock(LocationRepository.class);
+    service = new LocationService(repository);
+  }
 
-    @Test
-    void shouldFindLocationById() {
-        // Arrange
-        Location location = new Location("BG", "Beograd", true);
+  @Test
+  void shouldFindLocationById() {
+    // Arrange
+    Location location = new Location("BG", "Beograd", true);
 
-        when(repository.findById(1L))
-                .thenReturn(Optional.of(location));
+    when(repository.findById(1L)).thenReturn(Optional.of(location));
 
-        // Act
-        LocationResponse response = service.findById(1L);
+    // Act
+    LocationResponse response = service.findById(1L);
 
-        // Assert
-        assertEquals("BG", response.code());
-        assertEquals("Beograd", response.name());
-        assertTrue(response.active());
-    }
+    // Assert
+    assertEquals("BG", response.code());
+    assertEquals("Beograd", response.name());
+    assertTrue(response.active());
+  }
 
-    @Test
-    void shouldThrowExceptionWhenLocationNotFound() {
-        // Arrange
-        when(repository.findById(99L))
-                .thenReturn(Optional.empty());
+  @Test
+  void shouldThrowExceptionWhenLocationNotFound() {
+    // Arrange
+    when(repository.findById(99L)).thenReturn(Optional.empty());
 
-        // Act & Assert
-        assertThrows(
-                LocationNotFoundException.class,
-                () -> service.findById(99L)
-        );
-    }
+    // Act & Assert
+    assertThrows(LocationNotFoundException.class, () -> service.findById(99L));
+  }
 
-    @Test
-    void shouldRejectDuplicateLocationCode() {
-        CreateLocationRequest request =
-                new CreateLocationRequest("BG", "Beograd");
+  @Test
+  void shouldRejectDuplicateLocationCode() {
+    CreateLocationRequest request = new CreateLocationRequest("BG", "Beograd");
 
-        when(repository.existsByCode("BG"))
-                .thenReturn(true);
+    when(repository.existsByCode("BG")).thenReturn(true);
 
-        assertThrows(
-                DuplicateLocationCodeException.class,
-                () -> service.create(request)
-        );
+    assertThrows(DuplicateLocationCodeException.class, () -> service.create(request));
 
-        verify(repository, never()).save(any(Location.class));
-    }
+    verify(repository, never()).save(any(Location.class));
+  }
 }

@@ -1,85 +1,86 @@
 package com.smartlogistics.common;
 
-import com.smartlogistics.fleet.exception.DuplicateVehicleRegistrationException;
-import com.smartlogistics.fleet.exception.VehicleNotFoundException;
-import com.smartlogistics.fleet.exception.VehicleVersionConflictException;
-import com.smartlogistics.network.exception.DuplicateLocationCodeException;
-import com.smartlogistics.network.exception.LocationNotFoundException;
-import com.smartlogistics.network.exception.NetworkNotFoundException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import jakarta.validation.ConstraintViolationException;
+import java.util.LinkedHashMap;
+import org.springframework.core.annotation.Order;
+import org.springframework.dao.*;
+import org.springframework.http.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+@Order(100) // Feature-specific business exceptions retain their original handlers/codes.
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+  @ExceptionHandler(BusinessException.class)
+  public ProblemDetail business(BusinessException e) {
+    return problem(e.getStatus(), e.getCode(), e.getMessage());
+  }
 
-    @ExceptionHandler(DuplicateLocationCodeException.class)
-    public ProblemDetail handleDuplicateLocationCode(
-            DuplicateLocationCodeException ex) {
+  @ExceptionHandler(ConstraintViolationException.class)
+  public ProblemDetail constraints(ConstraintViolationException e) {
+    return problem(400, "VALIDATION_FAILED", "Request validation failed");
+  }
 
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT, ex.getMessage());
-
-        problem.setProperty("code", "DUPLICATE_LOCATION_CODE");
-
-        return problem;
+  @Override
+  protected ResponseEntity<Object> handleExceptionInternal(
+      Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    String code =
+        switch (status.value()) {
+          case 400 -> "INVALID_INPUT";
+          case 404 -> "NOT_FOUND";
+          case 405 -> "METHOD_NOT_ALLOWED";
+          case 406 -> "NOT_ACCEPTABLE";
+          case 415 -> "UNSUPPORTED_MEDIA_TYPE";
+          default -> status.is5xxServerError() ? "INTERNAL_ERROR" : "HTTP_ERROR";
+        };
+    ProblemDetail p =
+        problem(
+            status.value(),
+            code,
+            status.is5xxServerError() ? "Unexpected server error" : "Request cannot be processed");
+    if (ex instanceof MethodArgumentNotValidException invalid) {
+      p.setProperty("code", "VALIDATION_FAILED");
+      var fields = new LinkedHashMap<String, String>();
+      invalid
+          .getBindingResult()
+          .getFieldErrors()
+          .forEach(f -> fields.putIfAbsent(f.getField(), f.getDefaultMessage()));
+      p.setProperty("fieldErrors", fields);
     }
-
-
-    @ExceptionHandler(LocationNotFoundException.class)
-    public ProblemDetail handleLocationNotFound(LocationNotFoundException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, ex.getMessage());
-
-        problem.setProperty("code", "LOCATION_NOT_FOUND");
-
-        return problem;
+    if (ex instanceof HandlerMethodValidationException && status.value() == 400) {
+      p.setProperty("code", "VALIDATION_FAILED");
     }
+    return super.handleExceptionInternal(ex, p, headers, status, request);
+  }
 
-    @ExceptionHandler(DuplicateVehicleRegistrationException.class)
-    public ProblemDetail handleDuplicateVehicleRegistration(
-            DuplicateVehicleRegistrationException ex){
+  @ExceptionHandler(OptimisticLockingFailureException.class)
+  public ProblemDetail stale(OptimisticLockingFailureException e) {
+    return problem(409, "VERSION_CONFLICT", "Version changed");
+  }
 
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT, ex.getMessage());
+  @ExceptionHandler({TransientDataAccessException.class, DataAccessResourceFailureException.class})
+  public ProblemDetail temporary(Exception e) {
+    return problem(503, "DATABASE_UNAVAILABLE", "Database temporarily unavailable");
+  }
 
-        problem.setProperty("code", "DUPLICATE_VEHICLE_REGISTRATION");
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ProblemDetail integrity(DataIntegrityViolationException e) {
+    if (e.getMostSpecificCause() instanceof java.sql.SQLException sql && sql.getErrorCode() == 1062)
+      return problem(409, "DUPLICATE_RESOURCE", "A unique value already exists");
+    return problem(500, "DATA_INTEGRITY_ERROR", "Data integrity check failed");
+  }
 
-        return problem;
-    }
+  @ExceptionHandler(Exception.class)
+  public ProblemDetail unexpected(Exception e) {
+    return problem(500, "INTERNAL_ERROR", "Unexpected server error");
+  }
 
-    @ExceptionHandler(VehicleNotFoundException.class)
-    public ProblemDetail handleVehicleNotFoundProblemDetail(
-            VehicleNotFoundException ex){
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, ex.getMessage());
-
-        problem.setProperty("code", "VEHICLE_NOT_FOUND");
-
-        return problem;
-    }
-
-    @ExceptionHandler(VehicleVersionConflictException.class)
-    public ProblemDetail handleVehicleVersionConflict(
-            VehicleVersionConflictException ex){
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.CONFLICT, ex.getMessage());
-
-        problem.setProperty("code", "VEHICLE_VERSION_CONFLICT");
-
-        return problem;
-    }
-
-    @ExceptionHandler(NetworkNotFoundException.class)
-    public ProblemDetail handleNetworkNotFound(NetworkNotFoundException ex) {
-
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.NOT_FOUND, ex.getMessage());
-
-        problem.setProperty("code", "NETWORK_NOT_FOUND");
-
-        return problem;
-    }
+  public static ProblemDetail problem(int status, String code, String detail) {
+    ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(status), detail);
+    p.setProperty("code", code);
+    return p;
+  }
 }

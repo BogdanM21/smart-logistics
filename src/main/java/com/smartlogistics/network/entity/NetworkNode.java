@@ -33,6 +33,8 @@ public class NetworkNode {
         this.location = location;
     }
 
+    public void snapshot() { locationCodeSnapshot = location.getCode(); locationNameSnapshot = location.getName(); }
+
     public Long getId() {
         return id;
     }

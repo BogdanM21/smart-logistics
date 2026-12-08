@@ -1,3 +1,5 @@
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/smart_logistics_test
+    username: smart_logistics_test_user
+    password: ${TEST_DB_PASSWORD}

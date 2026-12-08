@@ -31,6 +31,8 @@ public class RoadNetworkVersion {
         this.createdAt = Instant.now();
     }
 
+    public void publish() { status = NetworkStatus.PUBLISHED; }
+
     public Long getId() {
         return id;
     }

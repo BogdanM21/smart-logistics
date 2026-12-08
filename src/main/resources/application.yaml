@@ -1,4 +1,10 @@
 spring:
+  profiles:
+    default: local
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+
   application:
     name: smart-logistics
 
@@ -11,7 +17,17 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
 
   flyway:
     enabled: true
+
+
+# No remotely accessible unauthenticated mode is supported.
+server:
+  address: 127.0.0.1
+  forward-headers-strategy: none
 

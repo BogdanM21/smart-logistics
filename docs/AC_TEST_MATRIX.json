@@ -1,0 +1,75 @@
+{
+  "scope": {
+    "C01": "Restricted local runtime only; authorization remains open",
+    "C03": "Also requires scripts/repeat_verify.py across separate JVM runs",
+    "C06": "Scenarios correspond to independent review section 6; runtime evidence remains required"
+  },
+  "required": {
+    "C01": [
+      "com.smartlogistics.testsupport.StartupSafetyTest#localOnlyRejectsListenerAndProxyOverrides"
+    ],
+    "C02": [
+      "com.smartlogistics.testsupport.StartupSafetyTest#wrongDatabaseIsRejectedBeforeAnyDataSourceBeanCanExist",
+      "com.smartlogistics.testsupport.StartupSafetyTest#guardRejectsAlternateFlywayCatalogAndUserBypasses",
+      "com.smartlogistics.planning.TestIsolationIntegrationTest#databaseIdentityAndPrivilegesAreTestOnly"
+    ],
+    "C03": [
+      "com.smartlogistics.planning.TestIsolationIntegrationTest#dateAllocationAdvancesBeyondPersistentDatabaseState"
+    ],
+    "C04": [
+      "com.smartlogistics.planning.MvcBoundaryIntegrationTest#standardMvcErrorsKeepStatusHeadersAndProblemCode",
+      "com.smartlogistics.planning.MvcBoundaryIntegrationTest#unexpectedFailureIsSanitized"
+    ],
+    "C05": [
+      "com.smartlogistics.planning.MvcBoundaryIntegrationTest#pathAndFilterIdsMustBePositiveWhileMissingResourceStays404"
+    ],
+    "C06": [
+      "com.smartlogistics.network.NetworkBoundaryTest#invalidGraphReferencesPairsAndMetricsCannotReachDeletion",
+      "com.smartlogistics.network.NetworkBoundaryTest#graphCollectionAndUnitBoundsAreExact",
+      "com.smartlogistics.planning.NetworkIntegrityIntegrationTest#mysqlRejectsCrossVersionSelfLoopDuplicateAndNonpositiveEdges",
+      "com.smartlogistics.planning.NetworkIntegrityIntegrationTest#multiplePublishedVersionsKeepSystemDepotAndMissingDepotCannotPublish",
+      "com.smartlogistics.planning.StoredPlanValidationIntegrationTest#confirmRejectsPersistedTotalsSnapshotsMissingOutcomeAndWrongStopWithoutBusinessWrites",
+      "com.smartlogistics.planning.StoredPlanValidationIntegrationTest#confirmRejectsForeignPersistedEdgeAndNodeWithoutSealingDay",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#sealedDayRejectsAllInputWritesAndSourceTransferWithoutAnyRevisionChange",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#invalidTargetsAndFullTargetDoNotChangeEitherDayOrShipment",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#cancelledShipmentCannotTransferAndNoVehiclesDoesNotRequireEmptyConfirmation",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#partialCancelAndLifecycleVersionIncrementsAreExact",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#nextStopAndPendingCompletionAreEnforcedOnMultiStopRoute",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#sharedStopDeliveryAndLastRouteCloseAreAtomic",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#draftHistorySurvivesOfferDisableShipmentEditAndReschedule",
+      "com.smartlogistics.planning.BusinessBoundaryIntegrationTest#hundredReadyAndThirtyEnabledLimitsAreExact",
+      "com.smartlogistics.planning.InputBoundsTest#dtoMassTariffDurationAndServiceBoundsAreExact",
+      "com.smartlogistics.planning.InputBoundsTest#oneGramAboveCapacityIsNotSplitOrAssigned",
+      "com.smartlogistics.planning.AlgorithmEvidenceTest#randomReconstructedPathsHaveExactContinuityAndTotals",
+      "com.smartlogistics.planning.AlgorithmEvidenceTest#equalMetersChooseFasterPathAndEquivalentInputOrderDoesNotMatter",
+      "com.smartlogistics.planning.AlgorithmEvidenceTest#insertionTiesUseDistanceThenDurationThenVehicleThenPosition",
+      "com.smartlogistics.planning.RollbackIntegrationTest#confirmFailureAfterActualFlushRollsBackAllBusinessWrites",
+      "com.smartlogistics.planning.RollbackIntegrationTest#graphFailureAfterActualDeleteAndInsertRestoresThePreviousGraph",
+      "com.smartlogistics.planning.RollbackIntegrationTest#partialConfirmFailureAfterFlushRestoresAllAssignedAndDeferredCandidates",
+      "com.smartlogistics.planning.MvcBoundaryIntegrationTest#missingAndNegativeEditVersionsCannotMutateShipment",
+      "com.smartlogistics.planning.MvcBoundaryIntegrationTest#dayAndAvailabilityLocationHeadersAndEmpty204AreUsable",
+      "com.smartlogistics.planning.MvcBoundaryIntegrationTest#shipmentPagesHaveRealFiltersStableIdsAndTotals",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#parallelVehicleUpdatesShareTheOldVersionButOnlyOneCommits"
+    ],
+    "C07": [
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#twoConfirmsHaveExactlyOneCommittedWinner",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#graphReplacementAndPublishSerializeOnTheSameParent",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#simultaneousReschedulesCannotMoveTheSameVersionTwice",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#editBeforeConfirmMakesTheDraftStaleWithoutReservingShipments",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#routeStartWinsOverCancellationWithoutMixedStates",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#doubleDeliveryCommitsOnlyOneShipmentVersionChange",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#rescheduleBeforeConfirmInvalidatesSourceDraft",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#confirmBeforeEditRejectsEditWithoutAnExtraVersionChange",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#confirmBeforeRescheduleKeepsTargetRevisionUnchanged",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#cancelBeforeStartLeavesAllRoutesCancelled",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#publishBeforeReplacementMakesReplacementConflict",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#overlapProbeRejectsAContenderWhichOmitsItsLockQuery",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#concurrentCreatesCannotExceedHundredReady",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#concurrentOffersCannotExceedThirtyEnabled",
+      "com.smartlogistics.planning.ConcurrencyIntegrationTest#parallelVehicleUpdatesShareTheOldVersionButOnlyOneCommits"
+    ],
+    "R01": [
+      "com.smartlogistics.planning.MvcBoundaryIntegrationTest#actualConfiguredMapperRejectsFractionalIdsWeightsVersionsAndGraphUnitsWithoutWrites"
+    ]
+  }
+}
